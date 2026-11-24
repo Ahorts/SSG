@@ -23,10 +23,10 @@ class HTMLNode:
         return props_str.strip()
 
     def __repr__(self) -> str:
-        return f"""
-            HTMLNode
-            tag: {self.tag}
-            value: {self.value}
-            children: {self.children}
-            props: {self.props}
-        """
+        return (
+            f"HTMLNode\n"
+            f"tag: {self.tag}\n"
+            f"value: {self.value}\n"
+            f"children: {self.children}\n"
+            f"props: {self.props}"
+        )
