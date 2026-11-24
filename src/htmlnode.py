@@ -19,11 +19,11 @@ class HTMLNode:
             return ""
         props_str = ""
         for key, value in self.props.items():
-            props_str += f'{key}"{value}" '
-        return props_str
+            props_str += f'{key}="{value}" '
+        return props_str.strip()
 
     def __repr__(self) -> str:
-        return """
+        return f"""
             HTMLNode
             tag: {self.tag}
             value: {self.value}
