@@ -32,3 +32,59 @@ def extract_markdown_images(text) -> list[tuple[str, str]]:
 def extract_markdown_links(text) -> list[tuple[str, str]]:
     matches = re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
     return matches
+
+def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
+    new_nodes: list[TextNode] = []
+    for node in old_nodes:
+        text = node.text
+        if node.text_type != TextType.TEXT:
+            new_nodes.append(node)
+            continue
+        matches = extract_markdown_images(text)
+        
+        if len(matches) == 0:
+            new_nodes.append(node)
+            continue
+        
+        for (image_alt, image_link) in matches: 
+            sections = text.split(f"![{image_alt}]({image_link})", 1)
+            text = sections[-1]
+            # Account lines with images beginning
+            if sections[0] != "":
+                new_nodes.append(TextNode(sections[0], TextType.TEXT))
+                new_nodes.append(TextNode(image_alt, TextType.IMAGE, image_link))
+            else:
+                new_nodes.append(TextNode(sections[0], TextType.IMAGE, image_link))
+        # Appending left over text in node
+        if text != "":
+            new_nodes.append(TextNode(text, TextType.TEXT))
+
+    return new_nodes
+
+
+def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+    new_nodes: list[TextNode] = []
+    for node in old_nodes:
+        text = node.text
+        if node.text_type != TextType.TEXT:
+            new_nodes.append(node)
+            continue
+        matches = extract_markdown_links(text)
+        
+        if len(matches) == 0:
+            new_nodes.append(node)
+            continue
+        
+        for (link_text, link) in matches: 
+            sections = text.split(f"[{link_text}]({link})", 1)
+            text = sections[-1]
+
+            if sections[0].strip() != "":
+                new_nodes.append(TextNode(sections[0], TextType.TEXT))
+                new_nodes.append(TextNode(link_text, TextType.LINK, link))
+            else:
+                new_nodes.append(TextNode(sections[0], TextType.LINK, link))
+
+        if text != "":
+            new_nodes.append(TextNode(text, TextType.TEXT))
+    return new_nodes
