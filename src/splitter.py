@@ -88,3 +88,15 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
         if text != "":
             new_nodes.append(TextNode(text, TextType.TEXT))
     return new_nodes
+
+def text_to_textnodes(text: str) -> list[TextNode]:
+    # There's probably a better way to do this, oh well...
+    raw_list = [TextNode(text, TextType.TEXT)]
+    bold = split_nodes_delimiter(raw_list, "**", TextType.BOLD)
+    italic = split_nodes_delimiter(bold, "_", TextType.ITALIC)
+    code = split_nodes_delimiter(italic, "`", TextType.CODE)
+    images = split_nodes_image(code)
+    links = split_nodes_link(images)
+    
+    return links
+
