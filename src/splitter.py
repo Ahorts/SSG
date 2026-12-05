@@ -100,3 +100,14 @@ def text_to_textnodes(text: str) -> list[TextNode]:
     
     return links
 
+def markdown_to_blocks(markdown: str) -> list[str]:
+    block = markdown.split("\n\n")
+    filtered = []
+    for item in block:
+        if item == "":
+            continue
+        item = item.strip()
+        filtered.append(item)
+    return filtered
+
+
