@@ -104,9 +104,9 @@ def markdown_to_blocks(markdown: str) -> list[str]:
     block = markdown.split("\n\n")
     filtered = []
     for item in block:
+        item = item.strip()
         if item == "":
             continue
-        item = item.strip()
         filtered.append(item)
     return filtered
 
