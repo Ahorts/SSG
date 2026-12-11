@@ -114,6 +114,13 @@ class TestSplitter(unittest.TestCase):
             new_nodes,
         )
 
+    def test_split_image_at_start(self):
+        node = TextNode("![image](https://example.com/image.png)", TextType.TEXT)
+        self.assertEqual(
+            split_nodes_image([node]),
+            [TextNode("image", TextType.IMAGE, "https://example.com/image.png")],
+        )
+
     def test_split_links(self):
         node = TextNode(
             "This is text with a [link](https://boot.dev) and [another link](https://wikipedia.org) with text that follows",
@@ -129,6 +136,13 @@ class TestSplitter(unittest.TestCase):
                 TextNode(" with text that follows", TextType.TEXT),
             ],
             new_nodes,
+        )
+
+    def test_split_link_at_start(self):
+        node = TextNode("[link](https://example.com)", TextType.TEXT)
+        self.assertEqual(
+            split_nodes_link([node]),
+            [TextNode("link", TextType.LINK, "https://example.com")],
         )
 
     def test_text_to_textnodes(self):
