@@ -52,9 +52,7 @@ def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
             # Account lines with images beginning
             if sections[0] != "":
                 new_nodes.append(TextNode(sections[0], TextType.TEXT))
-                new_nodes.append(TextNode(image_alt, TextType.IMAGE, image_link))
-            else:
-                new_nodes.append(TextNode(sections[0], TextType.IMAGE, image_link))
+            new_nodes.append(TextNode(image_alt, TextType.IMAGE, image_link))
         # Appending left over text in node
         if text != "":
             new_nodes.append(TextNode(text, TextType.TEXT))
@@ -79,11 +77,9 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
             sections = text.split(f"[{link_text}]({link})", 1)
             text = sections[-1]
 
-            if sections[0].strip() != "":
+            if sections[0] != "":
                 new_nodes.append(TextNode(sections[0], TextType.TEXT))
-                new_nodes.append(TextNode(link_text, TextType.LINK, link))
-            else:
-                new_nodes.append(TextNode(sections[0], TextType.LINK, link))
+            new_nodes.append(TextNode(link_text, TextType.LINK, link))
 
         if text != "":
             new_nodes.append(TextNode(text, TextType.TEXT))
