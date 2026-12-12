@@ -1,12 +1,11 @@
 import os
-from os.path import isfile
 import shutil
 
 from markdown_to_HTMLNode import markdown_to_html_node
 
 
 # We could've used shutil.copytree here, but that's no fun :( We like the pain
-def populate(source_dir: str = "static", destination_dir: str = "public") -> None:
+def populate(source_dir: str = "static", destination_dir: str = "docs") -> None:
     items = os.listdir()
     if destination_dir not in items:
         os.mkdir(destination_dir)
@@ -40,7 +39,7 @@ def extract_title(markdown: str) -> str:
     return ""
 
 
-def generate_page(from_path: str, template_path: str, dest_path):
+def generate_page(from_path: str, template_path: str, dest_path, basepath):
     try:
         with open(from_path, "r") as f:
             markdown_content = f.read()
@@ -51,7 +50,7 @@ def generate_page(from_path: str, template_path: str, dest_path):
         html = markdown_to_html_node(markdown_content).to_html()
         template_content = template_content.replace("{{ Title }}", title).replace(
             "{{ Content }}", html
-        )
+        ).replace('href="/', f'href="{basepath}').replace('src="/', f'src="{basepath}')
 
         parent = os.path.dirname(dest_path)
         if parent:
@@ -68,9 +67,9 @@ def generate_page(from_path: str, template_path: str, dest_path):
     except Exception as e:
         print("Something went wrong. Error:", e)
 
-def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str):
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str, basepath: str):
     if os.path.isfile(dir_path_content):
-        generate_page(dir_path_content, template_path, dest_dir_path)
+        generate_page(dir_path_content, template_path, dest_dir_path, basepath)
         return
 
     dir_items = os.listdir(dir_path_content)
@@ -80,6 +79,6 @@ def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir
         new_src_path = os.path.join(dir_path_content, entry)
         new_dest_path = os.path.join(dest_dir_path, entry)
         print(f"Traversing directory {new_dest_path}")
-        generate_pages_recursive(new_src_path, template_path, new_dest_path)
+        generate_pages_recursive(new_src_path, template_path, new_dest_path, basepath)
 
 
