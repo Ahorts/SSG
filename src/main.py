@@ -1,4 +1,4 @@
-from populate import populate, generate_page
+from populate import generate_pages_recursive, populate
 
 populate()
-generate_page("content/index.md", "template.html", "public/index.html")
+generate_pages_recursive("content", "template.html", "public")

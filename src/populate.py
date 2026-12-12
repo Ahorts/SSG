@@ -1,4 +1,5 @@
 import os
+from os.path import isfile
 import shutil
 
 from markdown_to_HTMLNode import markdown_to_html_node
@@ -41,7 +42,6 @@ def extract_title(markdown: str) -> str:
 
 def generate_page(from_path: str, template_path: str, dest_path):
     try:
-        print(f"Generating page from {from_path} to {dest_path} using {template_path}")
         with open(from_path, "r") as f:
             markdown_content = f.read()
         with open(template_path, "r") as f:
@@ -57,8 +57,29 @@ def generate_page(from_path: str, template_path: str, dest_path):
         if parent:
             os.makedirs(parent, exist_ok=True)
 
+        file_base, _ = os.path.splitext(dest_path)
+        dest_path = file_base + ".html"
+
         with open(dest_path, "w") as f:
             f.write(template_content)
+        print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+
 
     except Exception as e:
         print("Something went wrong. Error:", e)
+
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str):
+    if os.path.isfile(dir_path_content):
+        generate_page(dir_path_content, template_path, dest_dir_path)
+        return
+
+    dir_items = os.listdir(dir_path_content)
+    os.makedirs(dest_dir_path, exist_ok=True)
+
+    for entry in dir_items:
+        new_src_path = os.path.join(dir_path_content, entry)
+        new_dest_path = os.path.join(dest_dir_path, entry)
+        print(f"Traversing directory {new_dest_path}")
+        generate_pages_recursive(new_src_path, template_path, new_dest_path)
+
+
