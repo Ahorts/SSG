@@ -2,6 +2,10 @@
 
 A simple Python static site generator that converts Markdown files in `content/` into HTML using `template.html`. It also copies assets from `static/` into the generated site.
 
+## Current limitations
+
+This generator supports only a subset of Markdown. Tables, nested lists, and nested inline formatting (such as italic text inside a bold span) are not currently supported. These features may be added in the future.
+
 ## Local development
 
 Build the site with the root path and start a local server:
